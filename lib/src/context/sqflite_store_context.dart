@@ -13,10 +13,13 @@ class SqfliteStoreContext<TModel extends ModelBase>
     required super.dbName,
     required super.dbVersion,
     required super.tables,
+    super.directory,
+    super.sharedAccess,
   });
 
   @override
   Future<String> getDbPath() async =>
+      await directory?.call() ??
       (await getApplicationDocumentsDirectory()).path;
 
   @override
@@ -27,6 +30,7 @@ class SqfliteStoreContext<TModel extends ModelBase>
   Future<Database> open() async {
     return openDatabase(
       await getDbFullName(),
+      onConfigure: onDbConfigure,
       onCreate: onDbCreate,
       onUpgrade: onDbUpgrade,
       onDowngrade: onDbDowngrade,

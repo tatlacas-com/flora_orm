@@ -9,12 +9,32 @@ abstract class SqfliteStoreContextBase<TModel extends ModelBase>
     required super.dbName,
     required super.dbVersion,
     required super.tables,
+    this.directory,
+    this.sharedAccess = false,
   });
+
+  /// Where the database file is kept; the app's documents folder when null.
+  final Future<String> Function()? directory;
+
+  /// Whether another isolate or process may use the database file at the same
+  /// time: it is opened in WAL mode and waits for a lock instead of failing.
+  final bool sharedAccess;
+
   Database? _database;
 
   Future<Database> get database async {
     _database ??= await open();
     return _database!;
+  }
+
+  /// Sets the database up for [sharedAccess] as it opens.
+  @protected
+  Future<void> onDbConfigure(Database db) async {
+    if (!sharedAccess) return;
+    // Both PRAGMAs return a row, so they are queries: Android refuses them
+    // through execute. The wait comes first, as switching to WAL locks too.
+    await db.rawQuery('PRAGMA busy_timeout = 5000');
+    await db.rawQuery('PRAGMA journal_mode = WAL');
   }
 
   @protected
