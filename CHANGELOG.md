@@ -1,3 +1,8 @@
+# 4.4.0
+
+* `OrmContext(directory: ...)` chooses the folder of the database file. The default is still the documents folder.
+* `OrmContext(sharedAccess: true)` opens the database in WAL mode with a busy wait, so a background isolate and the app can use it at the same time.
+
 # 4.3.0
 
 * requires `analyzer` 13 or 14 (was `^8.4.0`), so the package resolves on Flutter 3.50, whose `flutter_test` needs `analyzer >=13`. Generated code is unchanged.

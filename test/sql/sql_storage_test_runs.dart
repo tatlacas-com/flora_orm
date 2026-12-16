@@ -181,7 +181,9 @@ void run(String desc, TestModelStore store) {
     expect(insertedModel, json);
   });
 
-  test('firstWhereOrNull(isNotEmpty) should return expected model', () async {
+  test('firstWhereOrNull(isNotEmpty) should skip an empty list', () async {
+    // Rows of the tests before this one have lists that are not empty.
+    await store.delete(all: true);
     final model = TestModel(
       testBool: true,
       testDateTime: DateTime.now(),

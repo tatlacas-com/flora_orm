@@ -141,6 +141,16 @@ final ormContext = OrmContext(
     );
 GetIt.I.registerSingleton(ormContext);
 ```
+By default the database file is in the app's documents folder, which users see on desktop. To keep it elsewhere, and to let a background isolate use it while the app is open:
+
+```dart
+OrmContext(
+  // ...
+  directory: () async => (await getApplicationSupportDirectory()).path,
+  sharedAccess: true,
+);
+```
+
 To keep your code clean, we recommend you have the above code in a seperate file. For example in `src/orm.init.dart`  
 
 **IMPORTANT**: After adding model classes (and updating existing entities), don't forget to:

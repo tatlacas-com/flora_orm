@@ -11,23 +11,30 @@ class SqfliteCommonStoreContext<TModel extends ModelBase>
     required super.dbName,
     required super.dbVersion,
     required super.tables,
+    super.directory,
+    super.sharedAccess,
   });
 
   SqfliteCommonStoreContext<TModel> copyWith({
     String? dbName,
     int? dbVersion,
     List<TModel>? tables,
+    Future<String> Function()? directory,
+    bool? sharedAccess,
   }) {
     return SqfliteCommonStoreContext<TModel>(
       dbName: dbName ?? this.dbName,
       dbVersion: dbVersion ?? this.dbVersion,
       tables: tables ?? this.tables,
+      directory: directory ?? this.directory,
+      sharedAccess: sharedAccess ?? this.sharedAccess,
     );
   }
 
   @override
   Future<String> getDbPath() async {
-    return (await getApplicationDocumentsDirectory()).path;
+    return await directory?.call() ??
+        (await getApplicationDocumentsDirectory()).path;
   }
 
   @override
@@ -43,6 +50,7 @@ class SqfliteCommonStoreContext<TModel extends ModelBase>
     return databaseFactory.openDatabase(
       await getDbFullName(),
       options: SqfliteOpenDatabaseOptions(
+        onConfigure: onDbConfigure,
         onCreate: onDbCreate,
         onUpgrade: onDbUpgrade,
         onDowngrade: onDbDowngrade,

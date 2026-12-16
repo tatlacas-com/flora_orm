@@ -17,6 +17,8 @@ class OrmContext extends Equatable {
     required String dbName,
     required List<ModelBase> tables,
     DbEngine engine = DbEngine.sqflite,
+    this.directory,
+    this.sharedAccess = false,
   }) : assert(dbName.trim().isNotEmpty, 'dbName should not be empty') {
     if (kIsWeb && !engine.suppportsWeb) {
       engine = DbEngine.sharedPreferences;
@@ -39,11 +41,15 @@ class OrmContext extends Equatable {
         dbVersion: dbVersion,
         dbName: databaseName,
         tables: tables,
+        directory: directory,
+        sharedAccess: sharedAccess,
       ),
       DbEngine.sqflite => SqfliteStoreContext(
         dbVersion: dbVersion,
         dbName: databaseName,
         tables: tables,
+        directory: directory,
+        sharedAccess: sharedAccess,
       ),
       DbEngine.sharedPreferences => SharedPreferenceStoreContext(
         dbName: databaseName,
@@ -52,6 +58,17 @@ class OrmContext extends Equatable {
       ),
     };
   }
+
+  /// Where the database file is kept, such as the app's support folder; the
+  /// documents folder when null. Used by the `sqflite` and `sqfliteCommon`
+  /// engines. An existing database is not moved.
+  final Future<String> Function()? directory;
+
+  /// Set this when another isolate or process may use the database at the same
+  /// time, such as a background notification handler. Used by the `sqflite`
+  /// and `sqfliteCommon` engines.
+  final bool sharedAccess;
+
   late final StoreContext dbContext;
 
   late final DbEngine _engine;
@@ -85,12 +102,16 @@ class OrmContext extends Equatable {
     int? dbVersion,
     String? dbName,
     List<ModelBase>? tables,
+    Future<String> Function()? directory,
+    bool? sharedAccess,
   }) {
     return OrmContext(
       engine: engine ?? _engine,
       dbName: dbName ?? dbContext.dbName,
       dbVersion: dbVersion ?? dbContext.dbVersion,
       tables: tables ?? dbContext.tables,
+      directory: directory ?? this.directory,
+      sharedAccess: sharedAccess ?? this.sharedAccess,
     );
   }
 }
